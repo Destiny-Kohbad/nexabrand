@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexaBrand Digital Agency | AI-Powered Excellence</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- React & Dependencies -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Framer Motion CDN -->
+    <script src="https://unpkg.com/framer-motion@10.16.4/dist/framer-motion.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            dark: '#0A0F2C',
+                            purple: '#7C3AED',
+                            accent: '#A78BFA',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style type="text/css">
+        body {
+            background-color: #0A0F2C;
+            color: white;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .glass {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .gradient-text {
+            background: linear-gradient(to right, #7C3AED, #A78BFA);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .gradient-bg {
+            background: radial-gradient(circle at top right, rgba(124, 58, 237, 0.15), transparent),
+                        radial-gradient(circle at bottom left, rgba(167, 139, 250, 0.1), transparent),
+                        #0A0F2C;
+        }
+
+        .btn-primary {
+            background: linear-gradient(to right, #7C3AED, #6D28D9);
+            color: white;
+            padding: 0.8rem 1.8rem;
+            border-radius: 9999px;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 10px 20px -5px rgba(124, 58, 237, 0.4);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border: none;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 25px -5px rgba(124, 58, 237, 0.5);
+        }
+
+        .btn-secondary {
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 0.8rem 1.8rem;
+            border-radius: 9999px;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            background: transparent;
+        }
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+
+        #error-display {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: #ff4444;
+            color: white;
+            padding: 20px;
+            z-index: 9999;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen font-sans">
+    <div id="error-display"></div>
+    <div id="root">
+        <div style="display: flex; justify-content: center; align-items: center; height: 100vh; font-family: sans-serif; color: white;">
+            <div style="text-align: center;">
+                <h2 style="margin-bottom: 10px;">Loading NexaBrand...</h2>
+                <p style="opacity: 0.6;">Initializing AI-powered experience.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global error handler
+        window.onerror = function(msg, url, lineNo, columnNo, error) {
+            const display = document.getElementById('error-display');
+            if (display) {
+                display.style.display = 'block';
+                display.innerHTML = 'Error: ' + msg + '\nLine: ' + lineNo + '\nColumn: ' + columnNo + (error ? '\nStack: ' + error.stack : '');
+            }
+            return false;
+        };
+    </script>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+        
+        // Robust Framer Motion detection
+        const MotionLib = window.Motion || {};
+        const motion = MotionLib.motion || {
+            div: (props) => <div {...props}>{props.children}</div>,
+            section: (props) => <section {...props}>{props.children}</section>,
+            h1: (props) => <h1 {...props}>{props.children}</h1>,
+            p: (props) => <p {...props}>{props.children}</p>,
+            button: (props) => <button {...props}>{props.children}</button>,
+            img: (props) => <img {...props} />
+        };
+        const AnimatePresence = MotionLib.AnimatePresence || (({children}) => <>{children}</>);
+
+        // --- Icon Component ---
+        const Icon = ({ name, className = "w-5 h-5" }) => {
+            useEffect(() => {
+                if (window.lucide) {
+                    window.lucide.createIcons();
+                }
+            }, [name]);
+            return <i data-lucide={name} className={className}></i>;
+        };
+
+        // --- Navbar ---
+        const Navbar = ({ currentPage, setPage }) => {
+            const [scrolled, setScrolled] = useState(false);
+            const [mobileMenu, setMobileMenu] = useState(false);
+
+            useEffect(() => {
+                const handleScroll = () => setScrolled(window.scrollY > 50);
+                window.addEventListener('scroll', handleScroll);
+                return () => window.removeEventListener('scroll', handleScroll);
+            }, []);
+
+            const navLinks = [
+                { id: 'home', label: 'Home' },
+                { id: 'about', label: 'About' },
+                { id: 'services', label: 'Services' },
+                { id: 'team', label: 'Team' },
+                { id: 'contact', label: 'Contact' }
+            ];
+
+            return (
+                <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 px-6 ${scrolled ? 'py-3 bg-brand-dark/80 backdrop-blur-lg border-b border-white/10' : 'py-6 bg-transparent'}`}>
+                    <div className="max-w-7xl mx-auto flex items-center justify-between">
+                        <div onClick={() => setPage('home')} className="flex items-center gap-2 cursor-pointer group">
+                            <div className="w-10 h-10 bg-brand-purple rounded-xl flex items-center justify-center group-hover:rotate-12 transition-transform">
+                                <Icon name="cpu" className="text-white w-6 h-6" />
+                            </div>
+                            <span className="text-2xl font-display font-bold tracking-tight">
+                                Nexa<span className="text-brand-purple">Brand</span>
+                            </span>
+                        </div>
+
+                        <div className="hidden md:flex items-center gap-10">
+                            {navLinks.map(link => (
+                                <button 
+                                    key={link.id}
+                                    onClick={() => setPage(link.id)}
+                                    className={`text-sm font-semibold transition-all hover:text-brand-purple ${currentPage === link.id ? 'text-brand-purple' : 'text-white/70'}`}
+                                >
+                                    {link.label}
+                                </button>
+                            ))}
+                            <button onClick={() => setPage('contact')} className="btn-primary py-2.5 px-6 text-sm">
+                                Get Started
+                            </button>
+                        </div>
+
+                        <button className="md:hidden text-white" onClick={() => setMobileMenu(!mobileMenu)}>
+                            <Icon name={mobileMenu ? "x" : "menu"} className="w-8 h-8" />
+                        </button>
+                    </div>
+
+                    <AnimatePresence>
+                        {mobileMenu && (
+                            <motion.div 
+                                initial={{ opacity: 0, height: 0 }}
+                                animate={{ opacity: 1, height: 'auto' }}
+                                exit={{ opacity: 0, height: 0 }}
+                                className="md:hidden bg-brand-dark/95 backdrop-blur-xl border-b border-white/10 overflow-hidden"
+                            >
+                                <div className="p-8 flex flex-col gap-6">
+                                    {navLinks.map(link => (
+                                        <button 
+                                            key={link.id}
+                                            onClick={() => { setPage(link.id); setMobileMenu(false); }}
+                                            className={`text-xl font-bold text-left ${currentPage === link.id ? 'text-brand-purple' : 'text-white/80'}`}
+                                        >
+                                            {link.label}
+                                        </button>
+                                    ))}
+                                    <button onClick={() => { setPage('contact'); setMobileMenu(false); }} className="btn-primary w-full text-center">
+                                        Get Started
+                                    </button>
+                                </div>
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
+                </nav>
+            );
+        };
+
+        // --- Footer ---
+        const Footer = ({ setPage }) => (
+            <footer className="bg-brand-dark border-t border-white/10 pt-24 pb-12 px-6">
+                <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-16 mb-20">
+                    <div className="space-y-8">
+                        <div className="flex items-center gap-2">
+                            <div className="w-10 h-10 bg-brand-purple rounded-xl flex items-center justify-center">
+                                <Icon name="cpu" className="text-white w-6 h-6" />
+                            </div>
+                            <span className="text-2xl font-display font-bold tracking-tight">
+                                Nexa<span className="text-brand-purple">Brand</span>
+                            </span>
+                        </div>
+                        <p className="text-white/60 leading-relaxed text-lg">
+                            AI-Powered Digital Content & Branding Agency. We help businesses grow faster using AI-driven branding, website design, and digital marketing.
+                        </p>
+                        <div className="flex gap-5">
+                            {['facebook', 'twitter', 'instagram', 'linkedin'].map(s => (
+                                <a key={s} href="#" className="w-12 h-12 rounded-full glass flex items-center justify-center hover:bg-brand-purple transition-all hover:-translate-y-1">
+                                    <Icon name={s} className="w-6 h-6" />
+                                </a>
+                            ))}
+                        </div>
+                    </div>
+
+                    <div>
+                        <h4 className="text-xl font-display font-bold mb-8">Quick Links</h4>
+                        <ul className="space-y-5">
+                            {['Home', 'About', 'Services', 'Team', 'Contact'].map(item => (
+                                <li key={item}>
+                                    <button onClick={() => setPage(item.toLowerCase())} className="text-white/60 hover:text-brand-purple transition-colors text-lg">
+                                        {item}
+                                    </button>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+
+                    <div>
+                        <h4 className="text-xl font-display font-bold mb-8">Our Expertise</h4>
+                        <ul className="space-y-5">
+                            {['Website Design', 'Branding & Identity', 'AI Content Creation', 'Digital Marketing', 'SEO Optimization'].map(item => (
+                                <li key={item} className="text-white/60 text-lg">{item}</li>
+                            ))}
+                        </ul>
+                    </div>
+
+                    <div>
+                        <h4 className="text-xl font-display font-bold mb-8">Contact Info</h4>
+                        <ul className="space-y-6">
+                            <li className="flex items-start gap-4 text-white/60 text-lg">
+                                <Icon name="map-pin" className="w-6 h-6 text-brand-purple shrink-0" />
+                                <span>Federal University of technology, Akure</span>
+                            </li>
+                            <li className="flex items-center gap-4 text-white/60 text-lg">
+                                <Icon name="phone" className="w-6 h-6 text-brand-purple shrink-0" />
+                                <span>09137769312</span>
+                            </li>
+                            <li className="flex items-center gap-4 text-white/60 text-lg">
+                                <Icon name="mail" className="w-6 h-6 text-brand-purple shrink-0" />
+                                <span>hello@nexabrand.agency</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                <div className="max-w-7xl mx-auto pt-12 border-t border-white/5 text-center text-white/40 text-sm">
+                    <p>&copy; {new Date().getFullYear()} NexaBrand Digital Agency. All rights reserved.</p>
+                </div>
+            </footer>
+        );
+
+        // --- Home Page ---
+        const Home = ({ setPage }) => (
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                {/* Hero */}
+                <section className="relative min-h-screen flex items-center px-6 pt-20 overflow-hidden">
+                    <div className="absolute top-1/4 -left-20 w-96 h-96 bg-brand-purple/20 rounded-full blur-[120px] animate-pulse" />
+                    <div className="absolute bottom-1/4 -right-20 w-96 h-96 bg-brand-accent/20 rounded-full blur-[120px] animate-pulse" />
+                    
+                    <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-16 items-center relative z-10">
+                        <motion.div initial={{ opacity: 0, x: -50 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.8 }}>
+                            <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full glass mb-8">
+                                <Icon name="zap" className="w-5 h-5 text-brand-purple" />
+                                <span className="text-xs font-bold uppercase tracking-[0.2em]">AI-Powered Excellence</span>
+                            </div>
+                            <h1 className="text-6xl md:text-8xl font-display font-bold leading-[1.1] mb-8">
+                                AI-Powered <br />
+                                <span className="gradient-text">Digital Content</span> <br />
+                                & Branding
+                            </h1>
+                            <p className="text-xl text-white/70 mb-10 max-w-xl leading-relaxed">
+                                We help businesses grow faster using AI-driven branding, website design, and digital marketing. NexaBrand Digital Agency provides professional digital solutions to help you succeed online.
+                            </p>
+                            <div className="flex flex-wrap gap-5">
+                                <button onClick={() => setPage('contact')} className="btn-primary flex items-center gap-3 text-lg">
+                                    Get Started <Icon name="arrow-right" className="w-5 h-5" />
+                                </button>
+                                <button onClick={() => setPage('services')} className="btn-secondary text-lg">
+                                    View Services
+                                </button>
+                            </div>
+                        </motion.div>
+                        
+                        <motion.div 
+                            initial={{ opacity: 0, scale: 0.8 }} 
+                            animate={{ opacity: 1, scale: 1 }} 
+                            transition={{ duration: 1, delay: 0.2 }} 
+                            className="relative hidden lg:block"
+                        >
+                            <div className="relative z-10 animate-float">
+                                <img src="https://picsum.photos/seed/agency/800/800" alt="AI Agency" className="rounded-[3rem] shadow-2xl border border-white/10" />
+                                <div className="absolute -bottom-10 -left-10 glass p-8 rounded-3xl max-w-[280px]">
+                                    <div className="flex items-center gap-4 mb-3">
+                                        <div className="w-12 h-12 bg-green-500/20 rounded-full flex items-center justify-center">
+                                            <Icon name="check-circle-2" className="text-green-500 w-7 h-7" />
+                                        </div>
+                                        <span className="font-bold text-lg">100% AI Driven</span>
+                                    </div>
+                                    <p className="text-sm text-white/60">Optimized for growth and efficiency using the latest technology.</p>
+                                </div>
+                            </div>
+                        </motion.div>
+                    </div>
+                </section>
+
+                {/* Why Us */}
+                <section className="py-32 px-6 bg-white/[0.02]">
+                    <div className="max-w-7xl mx-auto">
+                        <div className="text-center mb-24">
+                            <h2 className="text-4xl md:text-6xl font-display font-bold mb-6">Why Choose NexaBrand?</h2>
+                            <p className="text-white/60 max-w-2xl mx-auto text-xl">
+                                We combine human creativity with artificial intelligence to deliver results that matter.
+                            </p>
+                        </div>
+                        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-10">
+                            {[
+                                'AI-powered business solutions',
+                                'Professional website design',
+                                'Creative branding and identity',
+                                'Modern digital marketing strategies',
+                                'Experienced and skilled team',
+                                'Focus on business growth'
+                            ].map((point, i) => (
+                                <motion.div 
+                                    key={i} 
+                                    whileHover={{ y: -10 }}
+                                    className="glass p-10 rounded-3xl flex items-start gap-5 group hover:border-brand-purple/50 transition-all"
+                                >
+                                    <div className="w-14 h-14 bg-brand-purple/20 rounded-2xl flex items-center justify-center shrink-0 group-hover:bg-brand-purple transition-colors">
+                                        <Icon name="check-circle-2" className="text-brand-purple group-hover:text-white w-8 h-8" />
+                                    </div>
+                                    <div>
+                                        <h3 className="text-2xl font-bold mb-3">{point}</h3>
+                                        <p className="text-white/60 leading-relaxed">Our approach ensures that your business stays ahead of the competition with cutting-edge tools.</p>
+                                    </div>
+                                </motion.div>
+                            ))}
+                        </div>
+                    </div>
+                </section>
+
+                {/* CTA */}
+                <section className="py-32 px-6">
+                    <div className="max-w-5xl mx-auto glass rounded-[4rem] p-16 md:p-24 text-center relative overflow-hidden">
+                        <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-brand-purple/20 to-transparent -z-10" />
+                        <h2 className="text-5xl md:text-7xl font-display font-bold mb-10">Let’s Grow Your <br /><span className="gradient-text">Business Today</span></h2>
+                        <p className="text-xl text-white/70 mb-12 max-w-2xl mx-auto leading-relaxed">
+                            Ready to take your brand to the next level? Contact us today and discover how our AI-powered solutions can transform your business.
+                        </p>
+                        <button onClick={() => setPage('contact')} className="btn-primary px-12 py-5 text-xl">Contact Us Now</button>
+                    </div>
+                </section>
+            </motion.div>
+        );
+
+        // --- About Page ---
+        const About = () => (
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="pt-40 pb-32 px-6">
+                <div className="max-w-7xl mx-auto">
+                    <div className="text-center mb-24">
+                        <h1 className="text-5xl md:text-7xl font-display font-bold mb-8">About NexaBrand</h1>
+                        <p className="text-2xl text-white/60 max-w-4xl mx-auto leading-relaxed font-light">
+                            NexaBrand Digital Agency is an AI-powered digital agency focused on helping businesses grow through innovative technology, professional branding, and modern digital marketing solutions.
+                        </p>
+                    </div>
+                    <div className="grid lg:grid-cols-2 gap-20 items-center mb-32">
+                        <div className="space-y-8">
+                            <h2 className="text-4xl md:text-5xl font-display font-bold">Innovation Meets Creativity</h2>
+                            <p className="text-xl text-white/70 leading-relaxed">At NexaBrand, we bridge the gap between human ingenuity and artificial intelligence to create strategies that are not only creative but also data-driven and highly efficient.</p>
+                            <div className="grid grid-cols-2 gap-8 pt-6">
+                                <div className="p-6 glass rounded-2xl">
+                                    <h4 className="text-3xl font-bold text-brand-purple mb-2">Mission</h4>
+                                    <p className="text-white/60">To help businesses succeed in the digital world using AI and creative strategies.</p>
+                                </div>
+                                <div className="p-6 glass rounded-2xl">
+                                    <h4 className="text-3xl font-bold text-brand-purple mb-2">Vision</h4>
+                                    <p className="text-white/60">To become a leading digital agency known for innovation and excellence.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div className="relative">
+                            <img src="https://picsum.photos/seed/about/800/600" alt="About Us" className="rounded-[3rem] shadow-2xl border border-white/10" />
+                            <div className="absolute -bottom-6 -right-6 w-32 h-32 bg-brand-purple rounded-full blur-3xl opacity-50" />
+                        </div>
+                    </div>
+                </div>
+            </motion.div>
+        );
+
+        // --- Services Page ---
+        const Services = () => {
+            const services = [
+                { title: 'Website Design & Development', icon: 'globe', desc: 'Modern, responsive, and high-performing websites tailored to your business needs.' },
+                { title: 'Branding & Graphic Design', icon: 'palette', desc: 'Creative visual identity and branding that makes your business stand out.' },
+                { title: 'AI Content Creation', icon: 'bot', desc: 'Leveraging AI to create high-quality, engaging content for your brand.' },
+                { title: 'Digital Marketing', icon: 'rocket', desc: 'Strategic online marketing campaigns to reach and convert your target audience.' },
+                { title: 'SEO Optimization', icon: 'bar-chart-3', desc: 'Improving your search engine rankings to drive organic traffic to your site.' }
+            ];
+            return (
+                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="pt-40 pb-32 px-6">
+                    <div className="max-w-7xl mx-auto">
+                        <h1 className="text-5xl md:text-7xl font-display font-bold mb-20 text-center">Our Services</h1>
+                        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-10">
+                            {services.map((s, i) => (
+                                <motion.div key={i} whileHover={{ scale: 1.02 }} className="glass p-12 rounded-[2.5rem] hover:bg-white/10 transition-all group">
+                                    <div className="w-16 h-16 bg-brand-purple/20 rounded-2xl flex items-center justify-center mb-8 group-hover:scale-110 transition-transform">
+                                        <Icon name={s.icon} className="text-brand-purple w-10 h-10" />
+                                    </div>
+                                    <h3 className="text-3xl font-display font-bold mb-6">{s.title}</h3>
+                                    <p className="text-white/60 leading-relaxed text-lg">{s.desc}</p>
+                                </motion.div>
+                            ))}
+                        </div>
+                    </div>
+                </motion.div>
+            );
+        };
+
+        // --- Team Page ---
+        const Team = () => {
+            const team = [
+                { name: 'Destiny Ayeni', role: 'Founder & Creative Designer', desc: 'Responsible for creative direction, graphic design, branding, and visual identity.', img: 'founder' },
+                { name: 'Ibunkunoluwa', role: 'Managing Director', desc: 'Responsible for managing the agency, making key business decisions, and overseeing all operations.', img: 'md' },
+                { name: 'Kayode Kolade', role: 'Operations Manager', desc: 'Responsible for coordinating daily operations, managing workflow, and ensuring smooth project execution.', img: 'ops' },
+                { name: 'Project Manager', role: 'Project Management', desc: 'Responsible for managing projects and team coordination.', img: 'pm' },
+                { name: 'Website & Graphic Designer', role: 'Design Specialist', desc: 'Responsible for website and visual design.', img: 'designer' },
+                { name: 'Content Creator', role: 'Content Specialist', desc: 'Responsible for creating content for clients.', img: 'content' },
+                { name: 'AI Specialist', role: 'AI & Automation', desc: 'Responsible for AI tools and automation.', img: 'ai' },
+                { name: 'Digital Marketer', role: 'Marketing Specialist', desc: 'Responsible for online marketing and promotion.', img: 'marketing' },
+                { name: 'Client Manager', role: 'Client Relations', desc: 'Responsible for client communication and support.', img: 'client' },
+                { name: 'Technical Support', role: 'Tech Specialist', desc: 'Responsible for technical maintenance and support.', img: 'support' }
+            ];
+            return (
+                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="pt-40 pb-32 px-6">
+                    <div className="max-w-7xl mx-auto">
+                        <h1 className="text-5xl md:text-7xl font-display font-bold mb-20 text-center">Meet Our Team</h1>
+                        <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-10">
+                            {team.map((m, i) => (
+                                <motion.div key={i} initial={{ opacity: 0, scale: 0.9 }} whileInView={{ opacity: 1, scale: 1 }} className="glass rounded-[2rem] overflow-hidden group">
+                                    <div className="aspect-square overflow-hidden relative">
+                                        <img src={`https://picsum.photos/seed/${m.img}/400/400`} alt={m.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+                                    </div>
+                                    <div className="p-8">
+                                        <h3 className="text-2xl font-display font-bold mb-1">{m.name}</h3>
+                                        <p className="text-brand-purple text-sm font-bold uppercase tracking-wider mb-4">{m.role}</p>
+                                        <p className="text-white/60 text-sm leading-relaxed">{m.desc}</p>
+                                    </div>
+                                </motion.div>
+                            ))}
+                        </div>
+                    </div>
+                </motion.div>
+            );
+        };
+
+        // --- Contact Page ---
+        const Contact = () => {
+            const [sent, setSent] = useState(false);
+            return (
+                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="pt-40 pb-32 px-6">
+                    <div className="max-w-7xl mx-auto">
+                        <h1 className="text-5xl md:text-7xl font-display font-bold mb-20 text-center">Get In Touch</h1>
+                        <div className="grid lg:grid-cols-2 gap-20">
+                            <div className="space-y-16">
+                                <div className="space-y-6">
+                                    <h2 className="text-4xl font-display font-bold">Contact Information</h2>
+                                    <p className="text-xl text-white/60 leading-relaxed">Reach out to us through any of the following channels. We're ready to help you grow.</p>
+                                </div>
+                                <div className="space-y-10">
+                                    <div className="flex items-start gap-8">
+                                        <div className="w-16 h-16 bg-brand-purple/20 rounded-2xl flex items-center justify-center shrink-0">
+                                            <Icon name="phone" className="text-brand-purple w-8 h-8" />
+                                        </div>
+                                        <div>
+                                            <h4 className="text-2xl font-bold mb-2">Call Us</h4>
+                                            <p className="text-xl text-white/60 font-light">09137769312</p>
+                                        </div>
+                                    </div>
+                                    <div className="flex items-start gap-8">
+                                        <div className="w-16 h-16 bg-brand-purple/20 rounded-2xl flex items-center justify-center shrink-0">
+                                            <Icon name="map-pin" className="text-brand-purple w-8 h-8" />
+                                        </div>
+                                        <div>
+                                            <h4 className="text-2xl font-bold mb-2">Visit Us</h4>
+                                            <p className="text-xl text-white/60 font-light leading-relaxed">Federal University of technology, Akure</p>
+                                        </div>
+                                    </div>
+                                    <div className="flex items-start gap-8">
+                                        <div className="w-16 h-16 bg-brand-purple/20 rounded-2xl flex items-center justify-center shrink-0">
+                                            <Icon name="mail" className="text-brand-purple w-8 h-8" />
+                                        </div>
+                                        <div>
+                                            <h4 className="text-2xl font-bold mb-2">Email Us</h4>
+                                            <p className="text-xl text-white/60 font-light">hello@nexabrand.agency</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="glass p-10 md:p-16 rounded-[3rem]">
+                                {sent ? (
+                                    <motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} className="text-center py-20">
+                                        <div className="w-24 h-24 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-8">
+                                            <Icon name="check-circle" className="text-green-500 w-12 h-12" />
+                                        </div>
+                                        <h3 className="text-4xl font-bold mb-4">Message Sent!</h3>
+                                        <p className="text-xl text-white/60">We'll get back to you within 24 hours.</p>
+                                        <button onClick={() => setSent(false)} className="mt-10 text-brand-purple font-bold hover:underline">Send another message</button>
+                                    </motion.div>
+                                ) : (
+                                    <form onSubmit={(e) => { e.preventDefault(); setSent(true); }} className="space-y-8">
+                                        <div className="space-y-2">
+                                            <label className="text-sm font-bold text-white/50 ml-2 uppercase tracking-widest">Full Name</label>
+                                            <input type="text" placeholder="John Doe" required className="w-full bg-white/5 border border-white/10 rounded-2xl px-8 py-5 focus:outline-none focus:border-brand-purple text-lg transition-all" />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <label className="text-sm font-bold text-white/50 ml-2 uppercase tracking-widest">Email Address</label>
+                                            <input type="email" placeholder="john@example.com" required className="w-full bg-white/5 border border-white/10 rounded-2xl px-8 py-5 focus:outline-none focus:border-brand-purple text-lg transition-all" />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <label className="text-sm font-bold text-white/50 ml-2 uppercase tracking-widest">Message</label>
+                                            <textarea placeholder="Tell us about your project..." rows="5" required className="w-full bg-white/5 border border-white/10 rounded-2xl px-8 py-5 focus:outline-none focus:border-brand-purple text-lg transition-all resize-none"></textarea>
+                                        </div>
+                                        <button type="submit" className="btn-primary w-full py-6 text-xl flex items-center justify-center gap-4">
+                                            Send Message <Icon name="send" className="w-6 h-6" />
+                                        </button>
+                                    </form>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                </motion.div>
+            );
+        };
+
+        // --- Main App ---
+        const App = () => {
+            const [currentPage, setCurrentPage] = useState('home');
+
+            useEffect(() => {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }, [currentPage]);
+
+            return (
+                <div className="flex flex-col min-h-screen">
+                    <Navbar currentPage={currentPage} setPage={setCurrentPage} />
+                    <main className="flex-grow">
+                        <AnimatePresence mode="wait">
+                            {currentPage === 'home' && <Home key="home" setPage={setCurrentPage} />}
+                            {currentPage === 'about' && <About key="about" />}
+                            {currentPage === 'services' && <Services key="services" />}
+                            {currentPage === 'team' && <Team key="team" />}
+                            {currentPage === 'contact' && <Contact key="contact" />}
+                        </AnimatePresence>
+                    </main>
+                    <Footer setPage={setCurrentPage} />
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
